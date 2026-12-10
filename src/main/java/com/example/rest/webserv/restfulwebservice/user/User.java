@@ -1,76 +1,76 @@
 package com.example.rest.webserv.restfulwebservice.user;
 
-import java.util.Date;
-import java.util.List;
+import java.time.LocalDate;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.OneToMany;
-import javax.validation.constraints.Past;
-import javax.validation.constraints.Size;
+import com.example.rest.webserv.restfulwebservice.common.Auditable;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-@ApiModel(description="All details about the User. ")
 @Entity
-public class User {
+@Table(name = "app_user")
+public class User extends Auditable {
 
-	@Id
-	@GeneratedValue
-	private Integer id;
-	
-	@Size(min=2, message="Name should have atleast 2 characters") 
-	@ApiModelProperty(notes="Name should have atleast 2 characters")
-	private String name;
-	
-	@Past
-	@ApiModelProperty(notes="Birth date should be in the past. ")
-	private Date birthDate;
-	
-	@OneToMany(mappedBy="user")
-	private List<Post> posts;
-	
-	public List<Post> getPosts() {
-		return posts;
-	}
+    public enum Role { USER, ADMIN }
 
-	public void setPosts(List<Post> posts) {
-		this.posts = posts;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-	protected User() {
-		 
-	}
-	
-	public User(Integer id, String name, Date birthDate) {
-		super();
-		this.id = id;
-		this.name = name;
-		this.birthDate = birthDate;
-	}
-	public Integer getId() {
-		return id;
-	}
-	public void setId(Integer id) {
-		this.id = id;
-	}
-	public String getName() {
-		return name;
-	}
-	public void setName(String name) {
-		this.name = name;
-	}
-	public Date getBirthDate() {
-		return birthDate;
-	}
-	public void setBirthDate(Date birthDate) {
-		this.birthDate = birthDate;
-	}
-	@Override
-	public String toString() {
-		return String.format("User [id=%s, name=%s, birthDate=%s]", id, name, birthDate);
-	}
-	
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false, unique = true, length = 254)
+    private String email;
+
+    @Column(nullable = false)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Role role = Role.USER;
+
+    private LocalDate birthDate;
+
+    @Column(length = 500)
+    private String bio;
+
+    @Column(nullable = false)
+    private boolean deleted;
+
+    protected User() {
+    }
+
+    public User(String name, String email, String passwordHash, LocalDate birthDate) {
+        this.name = name;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.birthDate = birthDate;
+    }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getEmail() { return email; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
+    public boolean isDeleted() { return deleted; }
+
+    /** Soft delete. Email is freed so the address can register again. */
+    public void markDeleted() {
+        this.deleted = true;
+        this.email = "deleted-" + id + "@deleted.invalid";
+    }
 }
