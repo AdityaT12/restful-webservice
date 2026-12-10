@@ -87,9 +87,17 @@ public class SocialService {
             select p from Post p
             where p.author.deleted = false
               and p.author.id in (select f.followeeId from Follow f where f.followerId = :me)
-              and (:ts is null or p.createdAt < :ts or (p.createdAt = :ts and p.id < :id))
             order by p.createdAt desc, p.id desc""")
-        List<Post> feed(@Param("me") Long me, @Param("ts") Instant ts, @Param("id") Long id, Limit limit);
+        List<Post> firstPage(@Param("me") Long me, Limit limit);
+
+        @EntityGraph(attributePaths = "author")
+        @Query("""
+            select p from Post p
+            where p.author.deleted = false
+              and p.author.id in (select f.followeeId from Follow f where f.followerId = :me)
+              and (p.createdAt < :ts or (p.createdAt = :ts and p.id < :id))
+            order by p.createdAt desc, p.id desc""")
+        List<Post> after(@Param("me") Long me, @Param("ts") Instant ts, @Param("id") Long id, Limit limit);
     }
 
     public record UserSummary(Long id, String name) {
@@ -181,7 +189,8 @@ public class SocialService {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid cursor");
             }
         }
-        List<Post> rows = feed.feed(CurrentUser.id(), ts, id, Limit.of(n + 1));
+        List<Post> rows = ts == null ? feed.firstPage(CurrentUser.id(), Limit.of(n + 1))
+            : feed.after(CurrentUser.id(), ts, id, Limit.of(n + 1));
         boolean more = rows.size() > n;
         List<Post> page = more ? rows.subList(0, n) : rows;
         String next = null;

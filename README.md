@@ -121,6 +121,12 @@ Set these environment variables in every real environment. Do not commit real va
 ./mvnw verify
 ```
 
+To run the same tests on PostgreSQL (verified on PostgreSQL 16):
+
+```bash
+DB_URL=jdbc:postgresql://localhost:5432/social DB_USER=social DB_PASSWORD=... ./mvnw verify
+```
+
 The 13 integration tests cover auth, validation errors, ownership rules, likes, comments, ETags, admin-only endpoints, the OpenAPI document, follows and the cursor feed, bookmarks and notification clean-up, and Idempotency-Key replay and mismatch.
 
 ## Changes from v1

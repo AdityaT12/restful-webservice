@@ -20,6 +20,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("""
         select u from User u
         where u.deleted = false
-          and (:q is null or lower(u.name) like lower(concat('%', :q, '%')))""")
+          and (cast(:q as String) is null or lower(u.name) like lower(concat('%', cast(:q as String), '%')))""")
     Page<User> search(@Param("q") String q, Pageable pageable);
 }
