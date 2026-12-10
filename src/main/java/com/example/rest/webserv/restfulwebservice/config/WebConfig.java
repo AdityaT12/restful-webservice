@@ -46,16 +46,25 @@ public class WebConfig {
         return bean;
     }
 
+    /** Runs after authentication (Spring Security's filter chain), so the key is scoped to the caller. */
+    @Bean
+    FilterRegistrationBean<IdempotencyFilter> idempotencyFilter() {
+        FilterRegistrationBean<IdempotencyFilter> bean = new FilterRegistrationBean<>(new IdempotencyFilter());
+        bean.addUrlPatterns("/api/*");
+        bean.setOrder(Integer.MAX_VALUE - 10);
+        return bean;
+    }
+
     @Bean
     OpenAPI openApi() {
         String scheme = "bearerAuth";
         return new OpenAPI()
             .info(new Info()
                 .title("Social REST API")
-                .version("2.0.0")
-                .description("Users, posts, comments and likes. Get a token from POST /api/v1/auth/token, then click Authorize.")
+                .version("2.1.0")
+                .description("Users, posts, comments, likes, follows, feed, bookmarks and notifications. POST accepts an Idempotency-Key header. Get a token from POST /api/v1/auth/token, then click Authorize.")
                 .contact(new Contact().name("Aditya Tripathi").url("https://www.linkedin.com/in/aditya12t"))
-                .license(new License().name("Apache 2.0").url("https://www.apache.org/licenses/LICENSE-2.0")))
+                .license(new License().name("MIT").url("https://opensource.org/license/mit")))
             .components(new Components().addSecuritySchemes(scheme,
                 new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
             .addSecurityItem(new SecurityRequirement().addList(scheme));

@@ -29,6 +29,10 @@ public final class PostDtos {
     public record PostResponse(Long id, String title, String content, Set<String> tags, AuthorSummary author,
                                long likeCount, long commentCount, Instant createdAt, Instant updatedAt) {
 
+        public static PostResponse of(Post p) {
+            return from(p);
+        }
+
         static PostResponse from(Post p) {
             return new PostResponse(p.getId(), p.getTitle(), p.getContent(), Set.copyOf(p.getTags()),
                 new AuthorSummary(p.getAuthor().getId(), p.getAuthor().getName()),

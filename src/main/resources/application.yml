@@ -73,3 +73,10 @@ springdoc:
 logging:
   level:
     root: info
+  structured:
+    format:
+      console: ${LOG_FORMAT:}   # set LOG_FORMAT=ecs for JSON logs (Elastic Common Schema)
+    ecs:
+      service:
+        name: restful-webservice
+        version: 2.1.0

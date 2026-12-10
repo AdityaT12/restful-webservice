@@ -72,6 +72,8 @@ public class PostService {
     public void delete(Long id) {
         Post post = load(id);
         CurrentUser.requireOwnerOrAdmin(post.getAuthor().getId());
+        // Listeners (bookmarks, notifications) remove their rows first, so foreign keys stay valid.
+        events.publishEvent(new PostEvent("POST_DELETING", id, CurrentUser.id()));
         likes.deleteByPostId(id);
         comments.deleteByPostId(id);
         posts.delete(post);

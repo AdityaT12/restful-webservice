@@ -18,6 +18,12 @@ public final class CurrentUser {
         return Long.valueOf(jwt.getClaimAsString("uid"));
     }
 
+    /** The JWT of the caller, or null for an anonymous request. */
+    public static Jwt jwtOrNull() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getPrincipal() instanceof Jwt jwt ? jwt : null;
+    }
+
     public static boolean isAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         return auth != null && auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
